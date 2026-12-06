@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "toobright",
+  "version": "${version}",
+  "name": "TooBright",
+  "description": "Client-side display controls for a more comfortable Minecraft image.",
+  "authors": ["@ic3dwtf"],
+  "icon": "assets/toobright/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.ic3dwtf.toobright.TooBrightClient"],
+    "modmenu": ["dev.ic3dwtf.toobright.integration.ModMenuIntegration"]
+  },
+  "mixins": ["toobright.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "${minecraft_compatibility}",
+    "java": ">=21",
+    "fabric-api": "*",
+    "yet_another_config_lib_v3": ">=3.8.2"
+  }
+}
