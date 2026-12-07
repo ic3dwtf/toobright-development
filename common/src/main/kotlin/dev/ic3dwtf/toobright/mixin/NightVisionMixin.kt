@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable
 
 @Mixin(GameRenderer::class)
 abstract class NightVisionMixin {
-	companion object {
+	private companion object {
 		@JvmStatic
 		@Inject(
 			method = ["getNightVisionScale(Lnet/minecraft/world/entity/LivingEntity;F)F"],
