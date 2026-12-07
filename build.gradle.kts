@@ -54,6 +54,12 @@ tasks.withType<JavaCompile>().configureEach {
 	options.encoding = "UTF-8"
 }
 
+java {
+	withSourcesJar()
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
 tasks.named<org.gradle.api.tasks.bundling.AbstractArchiveTask>("jar") {
 	archiveVersion.set(modArchiveVersion)
 }
@@ -77,10 +83,4 @@ tasks.processResources {
 			"fabric_api_version" to project.property("fabric_api_version")
 		))
 	}
-}
-
-java {
-	withSourcesJar()
-	sourceCompatibility = JavaVersion.VERSION_25
-	targetCompatibility = JavaVersion.VERSION_25
 }
