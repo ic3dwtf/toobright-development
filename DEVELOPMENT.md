@@ -27,7 +27,7 @@
 - In a same-view daylight sand test, `/time set day` was run immediately before each capture. Adaptive at 99% versus 0% lowered the bright-left crop's mean 8-bit grayscale from 178.74 to 173.19 and the right-wall crop from 148.59 to 142.04. A darker crease changed from 149.23 to 147.93, while the central sand crop stayed at 123.17. Captures are `run/screenshots/2026-12-06_18.55.53.png` (0%) and `run/screenshots/2026-12-06_18.56.45.png` (99%).
 - Earlier smoke checks confirmed saturation near zero rendered the title/menu in grayscale, and contrast moved from 1.00× to about 0.52×. These were visual checks, not measurements against a fixed test image.
 - The user's original development profile was restored byte-for-byte after the latest session. No intentional block edits were made.
-- The night-vision easing function has three passing automated tests. A temporary LAN command confirmed Minecraft applied Night Vision, but the cave looked dark in later captures and no matched image measurement was made. Treat the live toggle result as inconclusive, not passed.
+- The night-vision easing function has three passing automated tests. A temporary LAN command confirmed Minecraft applied Night Vision and an immediate capture showed a brighter cave. A later capture near the end of a short effect looked dark, but effect timing and a matched baseline were not recorded. Treat the live fade result as inconclusive, not passed.
 
 ## Architecture and known limits
 
