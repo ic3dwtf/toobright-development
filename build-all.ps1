@@ -1,10 +1,11 @@
 param(
-	[switch]$Launch
+	[switch]$Launch,
+	[string[]]$Versions = @("1.21.11", "26.1.1", "26.1.2", "26.2", "26.3")
 )
 
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path -LiteralPath $PSScriptRoot).Path
-$versions = @("1.21.11", "26.1.1", "26.1.2", "26.2", "26.3")
+$supportedVersions = @("1.21.11", "26.1.1", "26.1.2", "26.2", "26.3")
 $workRoot = Join-Path $env:SystemDrive ("tb" + [guid]::NewGuid().ToString("N").Substring(0, 8))
 $outputRoot = Join-Path $root "dist"
 $javaVersionLine = (& java -version 2>&1 | Select-Object -First 1)
@@ -14,11 +15,15 @@ if (-not $javaVersionMatch.Success -or [int]$javaVersionMatch.Groups["version"].
 	throw "Install JDK 25 or newer and make it available through JAVA_HOME or PATH."
 }
 
+if ($Versions.Count -eq 0 -or @($Versions | Where-Object { $_ -notin $supportedVersions }).Count -gt 0) {
+	throw "Choose one or more supported versions: $($supportedVersions -join ', ')."
+}
+
 New-Item -ItemType Directory -Path $workRoot | Out-Null
 New-Item -ItemType Directory -Path $outputRoot -Force | Out-Null
 
 try {
-	foreach ($version in $versions) {
+	foreach ($version in $Versions) {
 		$worktree = Join-Path $workRoot $version
 		$output = Join-Path $outputRoot $version
 		& git -C $root worktree add --detach $worktree $version
