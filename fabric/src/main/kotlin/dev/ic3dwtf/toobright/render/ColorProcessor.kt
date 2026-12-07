@@ -43,7 +43,7 @@ object ColorProcessor {
 		contrast: Double,
 		saturation: Double
 	) {
-		if (unavailable || client.getOverlay() != null) {
+		if (unavailable) {
 			return
 		}
 
