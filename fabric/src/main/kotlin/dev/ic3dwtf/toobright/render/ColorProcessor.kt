@@ -43,7 +43,7 @@ object ColorProcessor {
 		contrast: Double,
 		saturation: Double
 	) {
-		if (unavailable || client.overlay != null) {
+		if (unavailable || client.getOverlay() != null) {
 			return
 		}
 
@@ -64,7 +64,7 @@ object ColorProcessor {
 				}
 				return
 			}
-			chain.process(client.mainRenderTarget, resourceAllocator)
+			chain.process(client.gameRenderer.mainRenderTarget(), resourceAllocator)
 		} catch (exception: Exception) {
 			unavailable = true
 			TooBright.logger.warn("TooBright could not apply its world color pass", exception)
