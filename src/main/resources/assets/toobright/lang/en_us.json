@@ -1,4 +1,6 @@
 {
+  "key.category.toobright.general": "TooBright",
+  "key.toobright.open_config": "Open TooBright settings",
   "toobright.title": "TooBright Settings",
   "toobright.category.display": "Display",
   "toobright.category.adaptive": "Adaptive Brightness",
@@ -20,7 +22,7 @@
   "toobright.tooltip.enabled": "Turn TooBright adjustments on or off.",
   "toobright.tooltip.overall_brightness": "Adjusts the final game image. Center is neutral; the range is one stop darker to one stop brighter.",
   "toobright.tooltip.world_brightness": "Adjusts the world image before the interface is drawn. Center is neutral.",
-  "toobright.tooltip.interface_brightness": "Adjusts the composited image while a screen is open. This also changes the visible background. Center is neutral.",
+  "toobright.tooltip.interface_brightness": "Adjusts menu and HUD elements independently of the world. Center is neutral.",
   "toobright.tooltip.contrast": "Soften or strengthen contrast around neutral. Center is neutral.",
   "toobright.tooltip.saturation": "Reduce or increase color intensity. Center is neutral.",
   "toobright.tooltip.adaptive_brightness": "Continuously compress bright highlights while keeping darker colors mostly unchanged.",

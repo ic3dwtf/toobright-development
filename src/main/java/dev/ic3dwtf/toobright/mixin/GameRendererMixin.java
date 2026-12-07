@@ -25,9 +25,23 @@ public abstract class GameRendererMixin {
         ColorProcessor.applyWorld(Minecraft.getInstance(), resourcePool);
     }
 
+    @Inject(
+            method = "render",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/gui/render/GuiRenderer;render(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V",
+                    shift = At.Shift.BEFORE
+            )
+    )
+    private void toobright$captureInterfaceBackground(DeltaTracker deltaTracker, boolean tick, CallbackInfo ci) {
+        ColorProcessor.captureInterfaceBackground(Minecraft.getInstance());
+    }
+
     @Inject(method = "render", at = @At("TAIL"))
     private void toobright$adjustOverall(DeltaTracker deltaTracker, boolean tick, CallbackInfo ci) {
-        ColorProcessor.applyOverall(Minecraft.getInstance(), resourcePool);
+        Minecraft client = Minecraft.getInstance();
+        ColorProcessor.applyInterface(client, resourcePool);
+        ColorProcessor.applyOverall(client, resourcePool);
     }
 
     @Inject(method = "getNightVisionScale(Lnet/minecraft/world/entity/LivingEntity;F)F", at = @At("HEAD"), cancellable = true)

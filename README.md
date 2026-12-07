@@ -4,13 +4,14 @@ TooBright is a client-side Fabric accessibility mod by @ic3dwtf. It provides dis
 
 ## Features
 
-- Overall and world brightness controls, plus an interface brightness adjustment while a screen is open.
+- Overall and world brightness controls, plus independent interface brightness for menus and HUD.
 - Contrast and saturation controls.
 - Linear-light, luminance-aware highlight softening.
+- An optional smooth fade near night-vision expiration.
 - A single master switch and reset option.
 - Settings are stored in the Minecraft config folder.
 
-Settings use neutral defaults. The YACL configuration screen is available through Mod Menu; TooBright does not add a button to Minecraft's Options screen. Mod Menu is needed to open the in-game config screen. Brightness controls preview live in the config screen. Their combined preview has a minimum brightness so the controls remain visible; the full selected adjustment applies after leaving the screen.
+Settings use neutral defaults. Open the YACL configuration screen through Mod Menu or bind TooBright's initially unbound key in Controls. TooBright does not add a button to Minecraft's Options screen. Brightness controls preview live in the config screen. Their combined preview has a minimum brightness so the controls remain visible; the full selected adjustment applies after leaving the screen.
 
 ## Supported versions
 
@@ -18,7 +19,7 @@ The reference implementation targets Minecraft 1.21.11 on Fabric with official M
 
 ## Installation
 
-Install Fabric Loader for Minecraft 1.21.11 and place TooBright, Fabric API, and YACL 3.8.2 (or newer for 1.21.11) in the `mods` folder. Mod Menu is optional for running TooBright, but required to open its configuration screen.
+Install Fabric Loader for Minecraft 1.21.11 and place TooBright, Fabric API, and YACL 3.8.2 (or newer for 1.21.11) in the `mods` folder. Mod Menu is optional for running TooBright; without it, use the Controls keybind to open the configuration screen.
 
 ## Build
 
@@ -30,4 +31,4 @@ The `1.21.11` branch is the reference implementation and the only supported bran
 
 ## Compatibility and limitations
 
-The color controls operate on rendered pixels and do not change gamma, light levels, or gameplay. World brightness is applied before the HUD is drawn. Interface brightness applies to an open screen and its composited background; the HUD is not independently adjustable during normal gameplay yet. Renderer and shader-pack combinations can change framebuffer behavior; Sodium and Iris need in-game verification. Default Dark Mode and other resource packs also need visual review.
+The color controls operate on rendered pixels and do not change gamma, light levels, or gameplay. World brightness is applied before the HUD is drawn. Interface brightness uses the pixel difference from the world frame to identify HUD and screen elements; pixels close in color to their background may be missed. Renderer and shader-pack combinations can change framebuffer behavior; Sodium and Iris need in-game verification. Default Dark Mode and other resource packs also need visual review.
