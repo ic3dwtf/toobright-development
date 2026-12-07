@@ -1,5 +1,5 @@
 plugins {
-	id("dev.architectury.loom") version "1.17.493"
+	id("net.fabricmc.fabric-loom") version "1.19.7"
 	kotlin("jvm") version "2.5.0"
 }
 
@@ -14,16 +14,9 @@ base {
 	archivesName.set("${property("archives_base_name")}-$loader")
 }
 
-loom {
-	mixin {
-		useLegacyMixinAp = false
-	}
-}
-
 repositories {
 	maven("https://maven.fabricmc.net/")
 	maven("https://maven.terraformersmc.com/releases/")
-	maven("https://maven.isxander.dev/releases")
 	maven("https://api.modrinth.com/maven")
 	mavenCentral()
 }
@@ -43,44 +36,49 @@ sourceSets {
 
 dependencies {
 	minecraft("com.mojang:minecraft:${property("minecraft_version")}")
-	mappings(loom.officialMojangMappings())
-	modImplementation("maven.modrinth:1eAoo2KR:${property("yacl_version")}")
-	modImplementation("net.fabricmc.fabric-api:fabric-api:${property("fabric_api_version")}")
-	modImplementation("net.fabricmc:fabric-loader:${property("loader_version")}")
-	modImplementation("net.fabricmc:fabric-language-kotlin:${property("fabric_kotlin_version")}")
-	modImplementation("com.terraformersmc:modmenu:${property("modmenu_version")}")
+	implementation("maven.modrinth:1eAoo2KR:${property("yacl_version")}")
+	implementation("net.fabricmc.fabric-api:fabric-api:${property("fabric_api_version")}")
+	implementation("net.fabricmc:fabric-loader:${property("loader_version")}")
+	implementation("net.fabricmc:fabric-language-kotlin:${property("fabric_kotlin_version")}")
+	implementation("com.terraformersmc:modmenu:${property("modmenu_version")}")
 }
 
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-	compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+	compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_25)
 }
 
 tasks.withType<JavaCompile>().configureEach {
-	options.release.set(21)
+	options.release.set(25)
 	options.encoding = "UTF-8"
 }
 
-tasks.named<org.gradle.api.tasks.bundling.AbstractArchiveTask>("remapJar") {
+tasks.named<org.gradle.api.tasks.bundling.AbstractArchiveTask>("jar") {
 	archiveVersion.set(modArchiveVersion)
 }
 
-tasks.named<org.gradle.api.tasks.bundling.AbstractArchiveTask>("remapSourcesJar") {
+tasks.named<org.gradle.api.tasks.bundling.AbstractArchiveTask>("sourcesJar") {
 	archiveVersion.set(modArchiveVersion)
 }
 
 tasks.processResources {
 	inputs.property("version", project.version)
 	inputs.property("minecraft_version", project.property("minecraft_version"))
+	inputs.property("java_version", project.property("java_version"))
+	inputs.property("loader_version", project.property("loader_version"))
+	inputs.property("fabric_api_version", project.property("fabric_api_version"))
 	filesMatching("fabric.mod.json") {
 		expand(mapOf(
 			"version" to project.version,
-			"minecraft_version" to project.property("minecraft_version")
+			"minecraft_version" to project.property("minecraft_version"),
+			"java_version" to project.property("java_version"),
+			"loader_version" to project.property("loader_version"),
+			"fabric_api_version" to project.property("fabric_api_version")
 		))
 	}
 }
 
 java {
 	withSourcesJar()
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
 }
