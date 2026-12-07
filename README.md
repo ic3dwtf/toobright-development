@@ -10,7 +10,7 @@ TooBright is a client-side Fabric accessibility mod by @ic3dwtf. It provides dis
 - A single master switch and reset option.
 - Settings are stored in the Minecraft config folder.
 
-Settings use neutral defaults. The YACL configuration screen is available through Mod Menu; TooBright does not add a button to Minecraft's Options screen. Mod Menu is needed to open the in-game config screen. While that screen is open, overall and interface brightness are bypassed to keep its controls reachable; contrast, saturation, and highlight softening still affect the rendered frame.
+Settings use neutral defaults. The YACL configuration screen is available through Mod Menu; TooBright does not add a button to Minecraft's Options screen. Mod Menu is needed to open the in-game config screen. Brightness controls preview live in the config screen. Their combined preview has a minimum brightness so the controls remain visible; the full selected adjustment applies after leaving the screen.
 
 ## Supported versions
 

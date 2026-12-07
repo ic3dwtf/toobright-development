@@ -42,9 +42,15 @@ public final class ColorProcessor {
             return;
         }
         boolean editingSettings = dev.ic3dwtf.toobright.config.TooBrightConfigScreen.isConfigScreen(client.screen);
-        double brightness = editingSettings ? 1.0 : multiplier(settings.overallBrightness);
-        if (!editingSettings && client.screen != null) {
+        double brightness = multiplier(settings.overallBrightness);
+        if (client.screen != null) {
             brightness *= multiplier(settings.interfaceBrightness);
+        }
+        // Keep the YACL preview readable even when both brightness controls are
+        // set to their darkest values. The saved values still apply exactly once
+        // the user leaves the config screen.
+        if (editingSettings) {
+            brightness = Math.max(brightness, 0.25);
         }
         double contrast = settings.contrast;
         double saturation = settings.saturation;

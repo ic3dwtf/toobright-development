@@ -41,9 +41,10 @@ void main() {
 
     float adjustedLuminance = dot(color, vec3(0.2126, 0.7152, 0.0722));
     if (adaptive > 0.0) {
-        float highlight = max(0.0, adjustedLuminance - 0.72);
-        float compressedLuminance = 0.72 + highlight / (1.0 + adaptive * 2.0 * highlight);
-        float highlightWeight = smoothstep(0.72, 0.88, adjustedLuminance);
+        float threshold = 0.42;
+        float highlight = max(0.0, adjustedLuminance - threshold);
+        float compressedLuminance = threshold + highlight / (1.0 + adaptive * 4.0 * highlight);
+        float highlightWeight = smoothstep(threshold, 0.72, adjustedLuminance);
         float outputLuminance = mix(adjustedLuminance, compressedLuminance, highlightWeight);
         color *= outputLuminance / max(adjustedLuminance, 0.0001);
     }
