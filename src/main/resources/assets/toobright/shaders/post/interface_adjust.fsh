@@ -28,14 +28,27 @@ vec3 linearToSrgb(vec3 color) {
     return mix(high, low, lessThanEqual(color, vec3(0.0031308)));
 }
 
+float proportionalResidual(vec3 background, vec3 finalColor) {
+    float factor = clamp(dot(finalColor, background) / max(dot(background, background), 0.0001), 0.0, 1.0);
+    vec3 residual = abs(finalColor - background * factor);
+    return max(max(residual.r, residual.g), residual.b);
+}
+
 void main() {
     vec4 source = texture(InSampler, texCoord);
+    vec3 backgroundSrgb = texture(BackgroundSampler, texCoord).rgb;
     vec3 finalColor = srgbToLinear(source.rgb);
-    vec3 background = srgbToLinear(texture(BackgroundSampler, texCoord).rgb);
+    vec3 background = srgbToLinear(backgroundSrgb);
     float brightness = texture(SettingsSampler, vec2(0.5, 0.5)).r * 2.0;
     vec3 difference = abs(finalColor - background);
-    float interfaceMask = smoothstep(0.015, 0.12,
-            max(max(difference.r, difference.g), difference.b));
+    float changed = smoothstep(0.015, 0.12, max(max(difference.r, difference.g), difference.b));
+
+    // Menu backdrops may be blended in either display-encoded or linear color.
+    // Treat proportional darkening in either space as a backdrop overlay, not UI.
+    float residual = min(proportionalResidual(background, finalColor),
+            proportionalResidual(backgroundSrgb, source.rgb));
+    float interfaceMask = changed * smoothstep(0.006, 0.022, residual);
+
     vec3 adjusted = mix(finalColor, finalColor * brightness, interfaceMask);
     fragColor = vec4(clamp(linearToSrgb(adjusted), 0.0, 1.0), source.a);
 }

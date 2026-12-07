@@ -32,13 +32,13 @@ public final class TooBrightConfigScreen {
                 .build();
 
         Option<Double> overallBrightness = slider("overall_brightness",
-                0.0, -1.0, 1.0, 0.01, "toobright.value.stops",
+                0.0, -6.0, 1.0, 0.01, "toobright.value.stops",
                 () -> settings.overallBrightness, value -> settings.overallBrightness = value);
         Option<Double> worldBrightness = slider("world_brightness",
-                0.0, -1.0, 1.0, 0.01, "toobright.value.stops",
+                0.0, -6.0, 1.0, 0.01, "toobright.value.stops",
                 () -> settings.worldBrightness, value -> settings.worldBrightness = value);
         Option<Double> interfaceBrightness = slider("interface_brightness",
-                0.0, -1.0, 1.0, 0.01, "toobright.value.stops",
+                0.0, -6.0, 1.0, 0.01, "toobright.value.stops",
                 () -> settings.interfaceBrightness, value -> settings.interfaceBrightness = value);
         Option<Double> contrast = slider("contrast",
                 1.0, 0.5, 1.5, 0.01, "toobright.value.multiplier",
@@ -46,9 +46,9 @@ public final class TooBrightConfigScreen {
         Option<Double> saturation = slider("saturation",
                 1.0, 0.0, 2.0, 0.01, "toobright.value.multiplier",
                 () -> settings.saturation, value -> settings.saturation = value);
-        Option<Double> adaptive = slider("adaptive_brightness",
+        Option<Double> adaptiveSensitivity = slider("adaptive_sensitivity",
                 0.0, 0.0, 1.0, 0.01, "toobright.value.percent",
-                () -> settings.adaptiveBrightness, value -> settings.adaptiveBrightness = value);
+                () -> settings.adaptiveSensitivity, value -> settings.adaptiveSensitivity = value);
         Option<Boolean> nightVision = Option.<Boolean>createBuilder()
                 .name(text("toobright.option.night_vision"))
                 .description(description("toobright.tooltip.night_vision"))
@@ -68,7 +68,7 @@ public final class TooBrightConfigScreen {
                     interfaceBrightness.requestSetDefault();
                     contrast.requestSetDefault();
                     saturation.requestSetDefault();
-                    adaptive.requestSetDefault();
+                    adaptiveSensitivity.requestSetDefault();
                     nightVision.requestSetDefault();
                 })
                 .build();
@@ -87,7 +87,7 @@ public final class TooBrightConfigScreen {
         ConfigCategory adaptiveCategory = ConfigCategory.createBuilder()
                 .name(text("toobright.category.adaptive"))
                 .tooltip(text("toobright.category.adaptive.tooltip"))
-                .option(adaptive)
+                .option(adaptiveSensitivity)
                 .build();
 
         ConfigCategory sensory = ConfigCategory.createBuilder()

@@ -32,22 +32,25 @@ void main() {
     float brightness = settings.r * 2.0;
     float contrast = settings.g * 1.5;
     float saturation = settings.b * 2.0;
-    float adaptive = settings.a;
+    float sensitivity = settings.a;
 
-    vec3 color = srgbToLinear(source.rgb) * brightness;
+    vec3 color = srgbToLinear(source.rgb);
     float luminance = dot(color, vec3(0.2126, 0.7152, 0.0722));
     color = mix(vec3(luminance), color, saturation);
     color = (color - vec3(0.18)) * contrast + vec3(0.18);
+    color = max(color, vec3(0.0));
 
     float adjustedLuminance = dot(color, vec3(0.2126, 0.7152, 0.0722));
-    if (adaptive > 0.0) {
-        float threshold = 0.42;
-        float highlight = max(0.0, adjustedLuminance - threshold);
-        float compressedLuminance = threshold + highlight / (1.0 + adaptive * 4.0 * highlight);
-        float highlightWeight = smoothstep(threshold, 0.72, adjustedLuminance);
-        float outputLuminance = mix(adjustedLuminance, compressedLuminance, highlightWeight);
-        color *= outputLuminance / max(adjustedLuminance, 0.0001);
+    if (sensitivity > 0.0 && adjustedLuminance > 0.0001) {
+        float lowerRange = mix(0.42, 0.01, sensitivity);
+        float upperRange = mix(0.72, 0.28, sensitivity);
+        float affected = sensitivity * smoothstep(lowerRange, upperRange, adjustedLuminance);
+        float retainedRange = 1.0 - 0.92 * sensitivity;
+        float compressedLuminance = 0.32 + (adjustedLuminance - 0.32) * retainedRange;
+        float outputLuminance = mix(adjustedLuminance, compressedLuminance, affected);
+        color *= outputLuminance / adjustedLuminance;
     }
 
+    color *= brightness;
     fragColor = vec4(clamp(linearToSrgb(color), 0.0, 1.0), source.a);
 }

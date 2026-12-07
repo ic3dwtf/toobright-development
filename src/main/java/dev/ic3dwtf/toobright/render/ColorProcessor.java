@@ -62,13 +62,18 @@ public final class ColorProcessor {
             return;
         }
         double brightness = multiplier(settings.overallBrightness);
+        boolean editingSettings = dev.ic3dwtf.toobright.config.TooBrightConfigScreen.isConfigScreen(client.screen);
+        if (editingSettings) {
+            // Keep the YACL controls visible even when the selected final value is very dim.
+            brightness = Math.max(brightness, 0.125);
+        }
         double contrast = settings.contrast;
         double saturation = settings.saturation;
-        double adaptive = settings.adaptiveBrightness;
-        if (brightness == 1.0 && contrast == 1.0 && saturation == 1.0 && adaptive == 0.0) {
+        double sensitivity = settings.adaptiveSensitivity;
+        if (brightness == 1.0 && contrast == 1.0 && saturation == 1.0 && sensitivity == 0.0) {
             return;
         }
-        process(client, resourceAllocator, brightness, contrast, saturation, adaptive);
+        process(client, resourceAllocator, brightness, contrast, saturation, sensitivity);
     }
 
     public static void captureInterfaceBackground(Minecraft client) {
@@ -158,13 +163,13 @@ public final class ColorProcessor {
     }
 
     private static void process(Minecraft client, GraphicsResourceAllocator resourceAllocator,
-                                double brightness, double contrast, double saturation, double adaptive) {
+                                double brightness, double contrast, double saturation, double sensitivity) {
         if (unavailable || stopping || client.getOverlay() != null) {
             return;
         }
         try {
             ensureTexture(client);
-            writeSettings(brightness, contrast, saturation, adaptive);
+            writeSettings(brightness, contrast, saturation, sensitivity);
             PostChain chain = client.getShaderManager().getPostChain(COLOR_CHAIN, LevelTargetBundle.MAIN_TARGETS);
             if (chain == null) {
                 if (!warnedMissingChain) {
@@ -210,7 +215,7 @@ public final class ColorProcessor {
     private static double effectiveInterfaceBrightness(TooBrightSettings settings, boolean editingSettings) {
         double brightness = multiplier(settings.interfaceBrightness);
         if (editingSettings) {
-            double overallBrightness = multiplier(settings.overallBrightness);
+            double overallBrightness = Math.max(multiplier(settings.overallBrightness), 0.125);
             // Keep the YACL controls reachable while retaining the combined preview floor.
             brightness = Math.max(brightness, 0.25 / overallBrightness);
         }

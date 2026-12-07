@@ -4,9 +4,9 @@ TooBright is a client-side Fabric accessibility mod by @ic3dwtf. It provides dis
 
 ## Features
 
-- Overall and world brightness controls, plus independent interface brightness for menus and HUD.
+- Overall and world brightness controls, plus independent interface brightness for menus and HUD. Brightness ranges down to six stops below neutral.
 - Contrast and saturation controls.
-- Linear-light, luminance-aware highlight softening.
+- Linear-light adaptive sensitivity that brings most block brightness levels closer together; 0% leaves the image unchanged and 100% affects nearly every non-shadow tone.
 - An optional smooth fade near night-vision expiration.
 - A single master switch and reset option.
 - Settings are stored in the Minecraft config folder.
@@ -31,4 +31,4 @@ The `1.21.11` branch is the reference implementation and the only supported bran
 
 ## Compatibility and limitations
 
-The color controls operate on rendered pixels and do not change gamma, light levels, or gameplay. World brightness is applied before the HUD is drawn. Interface brightness uses the pixel difference from the world frame to identify HUD and screen elements; pixels close in color to their background may be missed. Renderer and shader-pack combinations can change framebuffer behavior; Sodium and Iris need in-game verification. Default Dark Mode and other resource packs also need visual review.
+The color controls operate on rendered pixels and do not change gamma, light levels, or gameplay. World brightness is applied before the HUD is drawn. Interface brightness uses the pixel difference from the world frame to identify HUD and screen elements, while filtering proportional dimming overlays in both display-encoded and linear color. Pixels close in color to their background may still be missed. Renderer and shader-pack combinations can change framebuffer behavior; Sodium and Iris need in-game verification. Default Dark Mode and other resource packs also need visual review.
