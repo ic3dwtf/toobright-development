@@ -2,7 +2,6 @@ package dev.ic3dwtf.toobright.mixin
 
 import com.mojang.blaze3d.resource.CrossFrameResourcePool
 import dev.ic3dwtf.toobright.render.ColorProcessor
-import net.minecraft.client.DeltaTracker
 import net.minecraft.client.Minecraft
 import net.minecraft.client.renderer.GameRenderer
 import org.spongepowered.asm.mixin.Final
@@ -19,7 +18,7 @@ abstract class GameRendererMixin {
 	private lateinit var resourcePool: CrossFrameResourcePool
 
 	@Inject(method = ["renderLevel"], at = [At("RETURN")])
-	private fun `toobright$adjustWorld`(deltaTracker: DeltaTracker, ci: CallbackInfo) {
+	private fun `toobright$adjustWorld`(ci: CallbackInfo) {
 		ColorProcessor.applyWorld(Minecraft.getInstance(), resourcePool)
 	}
 }
