@@ -12,10 +12,10 @@ import org.spongepowered.asm.mixin.injection.ModifyArg
 @Mixin(SingleQuadParticle::class)
 abstract class SingleQuadParticleFlashMixin {
 	@ModifyArg(
-		method = ["extractRotatedQuad(Lnet/minecraft/client/renderer/state/QuadParticleRenderState;Lorg/joml/Quaternionf;FFFF)V"],
+		method = ["extractRotatedQuad(Lnet/minecraft/client/renderer/state/level/QuadParticleRenderState;Lorg/joml/Quaternionf;FFFF)V"],
 		at = [At(
 			value = "INVOKE",
-			target = "Lnet/minecraft/client/renderer/state/QuadParticleRenderState;add(Lnet/minecraft/client/particle/SingleQuadParticle\$Layer;FFFFFFFFFFFFII)V"
+			target = "Lnet/minecraft/client/renderer/state/level/QuadParticleRenderState;add(Lnet/minecraft/client/particle/SingleQuadParticle\$Layer;FFFFFFFFFFFFII)V"
 		)],
 		index = 13
 	)
