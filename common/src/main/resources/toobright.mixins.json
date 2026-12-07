@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "package": "dev.ic3dwtf.toobright.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "GameRendererMixin",
+    "NightVisionMixin",
+    "MinecraftLifecycleMixin",
+    "FireworkFlashMixin",
+    "SingleQuadParticleFlashMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
