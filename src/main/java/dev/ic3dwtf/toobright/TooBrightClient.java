@@ -8,8 +8,13 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.screens.PauseScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.resources.Identifier;
+import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -24,7 +29,16 @@ public final class TooBrightClient implements ClientModInitializer {
                 Identifier.fromNamespaceAndPath(MOD_ID, "general"));
         KeyMapping openConfig = KeyBindingHelper.registerKeyBinding(new KeyMapping(
                 "key.toobright.open_config", InputConstants.Type.KEYSYM,
-                InputConstants.UNKNOWN.getValue(), category));
+                GLFW.GLFW_KEY_K, category));
+        ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {
+            if (screen instanceof TitleScreen || screen instanceof PauseScreen) {
+                ScreenKeyboardEvents.beforeKeyPress(screen).register((activeScreen, keyEvent) -> {
+                    if (openConfig.matches(keyEvent)) {
+                        client.setScreen(TooBrightConfigScreen.create(activeScreen));
+                    }
+                });
+            }
+        });
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openConfig.consumeClick()) {
                 if (client.screen == null) {
