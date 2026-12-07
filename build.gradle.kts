@@ -24,6 +24,7 @@ repositories {
 	maven("https://maven.fabricmc.net/")
 	maven("https://maven.terraformersmc.com/releases/")
 	maven("https://maven.isxander.dev/releases")
+	maven("https://maven.quiltmc.org/repository/release/")
 	maven("https://api.modrinth.com/maven")
 	mavenCentral()
 }
@@ -45,6 +46,7 @@ dependencies {
 	minecraft("com.mojang:minecraft:${property("minecraft_version")}")
 	mappings(loom.officialMojangMappings())
 	modImplementation("maven.modrinth:1eAoo2KR:${property("yacl_version")}")
+	modImplementation("org.quiltmc.parsers:gson:0.2.1")
 	modImplementation("net.fabricmc.fabric-api:fabric-api:${property("fabric_api_version")}")
 	modImplementation("net.fabricmc:fabric-loader:${property("loader_version")}")
 	modImplementation("net.fabricmc:fabric-language-kotlin:${property("fabric_kotlin_version")}")
