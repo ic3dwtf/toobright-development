@@ -23,6 +23,7 @@ public final class TooBrightSettings {
     public double contrast = 1.0;
     public double saturation = 1.0;
     public double adaptiveSensitivity = 0.0;
+    public double flashReduction = 0.0;
     public boolean suppressNightVisionFlicker = false;
 
     private TooBrightSettings() {
@@ -46,6 +47,7 @@ public final class TooBrightSettings {
             INSTANCE.saturation = clamp(getDouble(json, "saturation", 1.0), 0.0, 2.0, 1.0);
             INSTANCE.adaptiveSensitivity = clamp(getDouble(json, "adaptiveSensitivity",
                     getDouble(json, "adaptiveBrightness", 0.0)), 0.0, 1.0, 0.0);
+            INSTANCE.flashReduction = clamp(getDouble(json, "flashReduction", 0.0), 0.0, 1.0, 0.0);
             INSTANCE.suppressNightVisionFlicker = getBoolean(json, "suppressNightVisionFlicker", false);
         } catch (IOException | RuntimeException exception) {
             TooBrightClient.LOGGER.warn("Could not read TooBright settings; using defaults", exception);
@@ -69,6 +71,7 @@ public final class TooBrightSettings {
         contrast = 1.0;
         saturation = 1.0;
         adaptiveSensitivity = 0.0;
+        flashReduction = 0.0;
         suppressNightVisionFlicker = false;
     }
 

@@ -5,8 +5,10 @@
 - [x] Inspect the 1.21.11 framebuffer, GUI, and shader pipeline before choosing render hooks.
 - [x] Implement overall/world brightness, independent menu/HUD brightness, contrast, saturation, adaptive luminance equalization, persistence, and reset.
 - [x] Extend overall, world, and interface dimming to six stops below neutral.
+- [x] Add a flash-reduction slider for firework and large-explosion flares and the first-person fire overlay, without duplicating vanilla Hide Sky Flashes.
 - [x] Add the YACL settings screen through Mod Menu and a configurable, initially unbound Controls key; do not add a Minecraft Options button.
 - [x] Add the smooth night-vision expiration fade and unit tests for its math.
+- [ ] Verify flash reduction at 0%, 50%, and 100% on the affected visual effects.
 - [x] Build and launch the 1.21.11 client.
 - [x] Manually verify the brightness controls and settings flow in a local world.
 - [ ] Verify the adaptive sensitivity range at 0% and 100% against a matched block scene.
@@ -41,7 +43,8 @@
 - The adaptive pass decodes display sRGB to linear light and compresses luminance toward 0.32 while preserving each pixel's channel ratios. Sensitivity 0% leaves the image unchanged; 100% lowers the affected range toward 0.01–0.28 linear luminance and retains 8% of its original range, bringing most non-shadow tones closer together. It runs after contrast and before the final brightness multiplier, so adaptive processing does not cancel the user's selected dimming. No CPU framebuffer readback is used.
 - Contrast output is clamped to nonnegative linear RGB before adaptive luminance scaling. This prevents negative contrast-adjusted luminance from producing a sign-flipped division and bright color artifacts.
 - The interface mask ignores changes that are a uniform proportional dimming of the captured background in either display-encoded sRGB or linear color, so a dark overlay behind Minecraft menus is less likely to be treated as interface content. Similar-colored UI pixels may still be missed, and modded or blurred backgrounds need review.
-- The sole sensory control is a ten-second smooth fade near night-vision expiration. Lightning, explosion, transition, animated-texture, and sound changes were excluded because no narrow, verified implementation was added and several have vanilla controls or gameplay tradeoffs.
+- Other candidate effects such as environment transitions, animated textures, and sound changes remain excluded because no narrow, verified implementation was added and several have vanilla controls or gameplay tradeoffs.
+- The flash-reduction slider adjusts only the four-tick firework overlay, large explosion particle color, and first-person burning overlay. It leaves firework sparks, explosion block particles, sounds, and gameplay intact. Vanilla's Hide Sky Flashes remains the control for lightning and environmental sky flashes.
 - Sodium, Iris/shader packs, Default Dark Mode, other resource packs, arbitrary resize, multiplayer behavior beyond opening the temporary local LAN world, and frame-time performance have not been verified. Do not claim compatibility for these combinations.
 - The YACL config UI is available through Mod Menu and a configurable Controls key that starts unbound. There is no custom Options-screen button.
 
@@ -49,7 +52,8 @@
 
 1. Verify the adaptive sensitivity at 0%, 50%, and 100% on matched block colors, then combine it with contrast.
 2. Check interface brightness in the pause menu, Minecraft Options/settings, and YACL.
-3. Verify the six-stop lower brightness range and that YACL remains readable at its minimum preview.
-4. Drag-resize the window while settings are active.
-5. Check Default Dark Mode, Sodium, Iris without shaders, and representative Iris shader packs.
-6. Check multiplayer and compare frame time with all adjustments neutral and active.
+3. Verify flash reduction at 0%, 50%, and 100% for fireworks, large explosions, and the first-person fire overlay.
+4. Verify the six-stop lower brightness range and that YACL remains readable at its minimum preview.
+5. Drag-resize the window while settings are active.
+6. Check Default Dark Mode, Sodium, Iris without shaders, and representative Iris shader packs.
+7. Check multiplayer and compare frame time with all adjustments neutral and active.

@@ -3,7 +3,10 @@
   "package": "dev.ic3dwtf.toobright.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "GameRendererMixin"
+    "GameRendererMixin",
+    "FireworkFlashMixin",
+    "SingleQuadParticleFlashMixin",
+    "ScreenEffectRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

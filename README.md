@@ -7,6 +7,7 @@ TooBright is a client-side Fabric accessibility mod by @ic3dwtf. It provides dis
 - Overall and world brightness controls, plus independent interface brightness for menus and HUD. Brightness ranges down to six stops below neutral.
 - Contrast and saturation controls.
 - Linear-light adaptive sensitivity that brings most block brightness levels closer together; 0% leaves the image unchanged and 100% affects nearly every non-shadow tone.
+- A compact flash-reduction control for firework and large-explosion flares, plus the first-person fire overlay.
 - An optional smooth fade near night-vision expiration.
 - A single master switch and reset option.
 - Settings are stored in the Minecraft config folder.

@@ -49,6 +49,9 @@ public final class TooBrightConfigScreen {
         Option<Double> adaptiveSensitivity = slider("adaptive_sensitivity",
                 0.0, 0.0, 1.0, 0.01, "toobright.value.percent",
                 () -> settings.adaptiveSensitivity, value -> settings.adaptiveSensitivity = value);
+        Option<Double> flashReduction = slider("flash_reduction",
+                0.0, 0.0, 1.0, 0.01, "toobright.value.percent",
+                () -> settings.flashReduction, value -> settings.flashReduction = value);
         Option<Boolean> nightVision = Option.<Boolean>createBuilder()
                 .name(text("toobright.option.night_vision"))
                 .description(description("toobright.tooltip.night_vision"))
@@ -69,6 +72,7 @@ public final class TooBrightConfigScreen {
                     contrast.requestSetDefault();
                     saturation.requestSetDefault();
                     adaptiveSensitivity.requestSetDefault();
+                    flashReduction.requestSetDefault();
                     nightVision.requestSetDefault();
                 })
                 .build();
@@ -92,6 +96,7 @@ public final class TooBrightConfigScreen {
 
         ConfigCategory sensory = ConfigCategory.createBuilder()
                 .name(text("toobright.category.sensory"))
+                .option(flashReduction)
                 .option(nightVision)
                 .build();
 
