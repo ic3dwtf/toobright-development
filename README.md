@@ -30,6 +30,8 @@ Install JDK 25 or newer and make it available in `PATH` or `JAVA_HOME`. From the
 
 The script builds each local version branch and copies its jar to `dist/<version>`. To also launch each test client, run `.\build-all.ps1 -Launch` and close each Minecraft window when finished.
 
+To build selected branches, pass their version numbers with `-Versions`, for example `.\build-all.ps1 -Versions 26.2,26.3`.
+
 Jars use the configured archive name, loader, mod version, and Minecraft version; for example, `toobright-fabric-1.0.0+mc1.21.11.jar`.
 
 ## Compatibility
