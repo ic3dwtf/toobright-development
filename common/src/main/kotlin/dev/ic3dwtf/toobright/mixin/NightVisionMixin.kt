@@ -15,7 +15,7 @@ abstract class NightVisionMixin {
 	private companion object {
 		@JvmStatic
 		@Inject(
-			method = ["getNightVisionScale(Lnet/minecraft/world/entity/LivingEntity;F)F"],
+			method = ["nightVisionScale(Lnet/minecraft/world/entity/LivingEntity;F)F"],
 			at = [At("HEAD")],
 			cancellable = true
 		)
