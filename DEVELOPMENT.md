@@ -4,16 +4,16 @@
 - [x] Establish the Fabric project with official Mojang mappings.
 - [x] Inspect the 1.21.11 framebuffer, GUI, and shader pipeline before choosing render hooks.
 - [x] Implement overall/world brightness, independent menu/HUD brightness, contrast, saturation, adaptive luminance equalization, persistence, and reset.
-- [x] Extend overall, world, and interface dimming to six stops below neutral.
+- [x] Extend overall, world, and interface dimming to ten stops below neutral.
 - [x] Add a flash-reduction slider for firework and large-explosion flares and the first-person fire overlay, without duplicating vanilla Hide Sky Flashes.
 - [x] Add the YACL settings screen through Mod Menu and a configurable, initially unbound Controls key; do not add a Minecraft Options button.
 - [x] Add the smooth night-vision expiration fade and unit tests for its math.
 - [ ] Verify flash reduction at 0%, 50%, and 100% on the affected visual effects.
 - [x] Build and launch the 1.21.11 client.
 - [x] Manually verify the brightness controls and settings flow in a local world.
-- [ ] Verify the adaptive sensitivity range at 0% and 100% against a matched block scene.
-- [ ] Recheck combined high contrast and adaptive sensitivity against the reported color glitch.
-- [ ] Verify interface brightness in Minecraft Options/settings menus with dimmed backdrops.
+- [x] Verify adaptive sensitivity at 0% and 100% against the same block scene and combine it with high contrast.
+- [x] Recheck combined high contrast and adaptive sensitivity against the reported color glitch.
+- [ ] Verify the full-screen interface pass in pause and Options/settings menus; the title screen has been checked at minimum brightness.
 - [x] Restore the user's original development profile after playtesting.
 - [x] Verify resource reload and fullscreen/maximized rendering in the Fabric 1.21.11 client.
 - [ ] Verify arbitrary window resizing and non-vanilla renderer compatibility.
@@ -25,11 +25,12 @@
 ## Verification record
 
 - `gradlew build --no-daemon`: passed after restoring the separate interface pass; Gradle ran the existing JUnit tests for night-vision fade math.
-- `gradlew remapJar --no-daemon`: passed on JDK 21 after the dim-range, sensitivity, and interface-mask changes. The earlier interface test profile and neutral profile both showed a blank white window; a further launch with interface brightness at -3 stops did the same. All client processes shut down normally, and the logs contained no TooBright shader compilation error. The latest menu behavior remains unverified.
+- `gradlew runClient --no-daemon`: passed on JDK 21 with the −10-stop interface profile; the game F2 screenshot showed the title screen uniformly dimmed without the prior bright button patches. The Windows Graphics Capture image itself is blank white, so F2 screenshots from Minecraft were used to inspect rendered output. Client shutdown completed normally.
 - `gradlew runClient --no-daemon`: launched Minecraft 1.21.11 with Fabric, YACL 3.8.2, and Mod Menu 17.0.1. The client opened the test world and shut down normally. The log had no TooBright post-chain or shader errors; unrelated YACL refmap and offline account/Realms warnings appeared.
+- A later `runClient` retry stopped during early client initialization before opening a window and produced no crash report. The reason is unknown; a prior launch with the same rendering code did open and render the minimum-brightness title screen.
 - In a Fabric 1.21.11 session, `F3+T` reported a successful resource reload. `F11` fullscreen/windowed transitions and maximizing the window kept the world and HUD rendered at 1920×1080. An arbitrary edge drag-resize remains unverified: the computer-use input is constrained to the current window and cannot drag past its edge.
 - Pressing the configured `K` key opened the YACL screen from the world. The key is unbound by default and can be set in Controls; Mod Menu also opens the same screen.
-- In a matched, dim world view with other controls neutral, overall brightness at +0.99 changed the center-region mean from RGB 23.8/21.8/30.8 to 36.6/34.3/45.6. World brightness at -0.95 visibly darkened the terrain while the HUD remained bright. Interface brightness at about -0.94 versus +0.97 visibly changed the HUD and YACL controls while the world stayed steady.
+- In a matched, dim world view with other controls neutral, overall brightness at +0.99 changed the center-region mean from RGB 23.8/21.8/30.8 to 36.6/34.3/45.6. World brightness at -0.95 visibly darkened the terrain while the HUD remained bright. In-world HUD dimming remains isolated from the world; the current full-screen menu path still needs a check in Options and pause screens.
 - Earlier highlight-softening measurements predate the adaptive sensitivity rewrite and do not verify the new mapping.
 - Earlier smoke checks confirmed saturation near zero rendered the title/menu in grayscale, and contrast moved from 1.00× to about 0.52×. These were visual checks, not measurements against a fixed test image.
 - The user's original development profile was restored byte-for-byte after the latest session. No intentional block edits were made.
@@ -37,12 +38,13 @@
 
 ## Architecture and known limits
 
-- Minecraft 1.21.11 draws the world before the GUI. A post pass at `GameRenderer.renderLevel` return isolates world brightness. Before `GuiRenderer.render`, TooBright copies the composed world to a GPU target; a separate interface pass at `GameRenderer.render` tail compares the final image against that copy and adjusts changed pixels, covering HUD and screens. The overall color pass runs last on the composed frame.
-- Interface detection uses a smooth image-difference mask so unchanged world pixels remain untouched. The backdrop filter recognizes proportional dim overlays in both display-encoded sRGB and linear color. It can still miss interface pixels whose color is very close to the world behind them, and should be reviewed with Default Dark Mode and other GUI/resource-pack changes.
+- Minecraft 1.21.11 draws the world before the GUI. A post pass at `GameRenderer.renderLevel` return isolates world brightness. Before `GuiRenderer.render`, TooBright copies the composed world to a GPU target. At `GameRenderer.render` tail, the interface pass adjusts HUD pixels against that copy during gameplay and dims the whole composed frame while a screen is open. The overall color pass runs last on the composed frame.
+- During gameplay, interface detection uses a smooth image-difference mask so unchanged world pixels remain untouched. While any Minecraft screen is open, the interface pass dims the composed frame uniformly, including its blurred backdrop; this avoids bright holes and mottled button textures caused by guessing which translucent pixels belong to a menu. Review the HUD mask with Default Dark Mode and other GUI/resource-pack changes.
 - Overall and interface brightness preview live on the TooBright YACL screen. Their combined preview is clamped to a 0.25 multiplier so the controls remain visible; the exact selected adjustment applies after leaving that screen.
+- Brightness is encoded by stops in the settings texture so the full −10 to +1 range remains representable in its 8-bit channel. The slider keeps hundredth-stop saved precision; rendering changes in roughly 0.04-stop increments.
 - The adaptive pass decodes display sRGB to linear light and compresses luminance toward 0.32 while preserving each pixel's channel ratios. Sensitivity 0% leaves the image unchanged; 100% lowers the affected range toward 0.01–0.28 linear luminance and retains 8% of its original range, bringing most non-shadow tones closer together. It runs after contrast and before the final brightness multiplier, so adaptive processing does not cancel the user's selected dimming. No CPU framebuffer readback is used.
-- Contrast output is clamped to nonnegative linear RGB before adaptive luminance scaling. This prevents negative contrast-adjusted luminance from producing a sign-flipped division and bright color artifacts.
-- The interface mask ignores changes that are a uniform proportional dimming of the captured background in either display-encoded sRGB or linear color, so a dark overlay behind Minecraft menus is less likely to be treated as interface content. Similar-colored UI pixels may still be missed, and modded or blurred backgrounds need review.
+- Contrast uses a bounded luminance curve and scales RGB channels together, preserving hue before adaptive luminance adjustment. In the same cave scene at 150% contrast, adaptive 0% produced mean RGB 68.1/64.7/51.2; adaptive 100% produced 78.2/74.5/59.2. The previous per-channel clipping that crushed blue values was removed.
+- In-world HUD masking ignores changes that are a uniform proportional dimming of the world in either display-encoded sRGB or linear color. Menu screens bypass that per-pixel mask and adjust the entire composed frame, including the backdrop, to avoid bright artifacts in translucent buttons.
 - Other candidate effects such as environment transitions, animated textures, and sound changes remain excluded because no narrow, verified implementation was added and several have vanilla controls or gameplay tradeoffs.
 - The flash-reduction slider adjusts only the four-tick firework overlay, large explosion particle color, and first-person burning overlay. It leaves firework sparks, explosion block particles, sounds, and gameplay intact. Vanilla's Hide Sky Flashes remains the control for lightning and environmental sky flashes.
 - Sodium, Iris/shader packs, Default Dark Mode, other resource packs, arbitrary resize, multiplayer behavior beyond opening the temporary local LAN world, and frame-time performance have not been verified. Do not claim compatibility for these combinations.
@@ -53,7 +55,7 @@
 1. Verify the adaptive sensitivity at 0%, 50%, and 100% on matched block colors, then combine it with contrast.
 2. Check interface brightness in the pause menu, Minecraft Options/settings, and YACL.
 3. Verify flash reduction at 0%, 50%, and 100% for fireworks, large explosions, and the first-person fire overlay.
-4. Verify the six-stop lower brightness range and that YACL remains readable at its minimum preview.
+4. Verify the ten-stop lower brightness range and that YACL remains readable at its minimum preview.
 5. Drag-resize the window while settings are active.
 6. Check Default Dark Mode, Sodium, Iris without shaders, and representative Iris shader packs.
 7. Check multiplayer and compare frame time with all adjustments neutral and active.

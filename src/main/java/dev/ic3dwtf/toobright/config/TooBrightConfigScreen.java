@@ -32,13 +32,13 @@ public final class TooBrightConfigScreen {
                 .build();
 
         Option<Double> overallBrightness = slider("overall_brightness",
-                0.0, -6.0, 1.0, 0.01, "toobright.value.stops",
+                0.0, -10.0, 1.0, 0.01, "toobright.value.stops",
                 () -> settings.overallBrightness, value -> settings.overallBrightness = value);
         Option<Double> worldBrightness = slider("world_brightness",
-                0.0, -6.0, 1.0, 0.01, "toobright.value.stops",
+                0.0, -10.0, 1.0, 0.01, "toobright.value.stops",
                 () -> settings.worldBrightness, value -> settings.worldBrightness = value);
         Option<Double> interfaceBrightness = slider("interface_brightness",
-                0.0, -6.0, 1.0, 0.01, "toobright.value.stops",
+                0.0, -10.0, 1.0, 0.01, "toobright.value.stops",
                 () -> settings.interfaceBrightness, value -> settings.interfaceBrightness = value);
         Option<Double> contrast = slider("contrast",
                 1.0, 0.5, 1.5, 0.01, "toobright.value.multiplier",

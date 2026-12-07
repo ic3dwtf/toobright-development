@@ -40,9 +40,9 @@ public final class TooBrightSettings {
         try {
             JsonObject json = JsonParser.parseString(Files.readString(FILE)).getAsJsonObject();
             INSTANCE.enabled = getBoolean(json, "enabled", true);
-            INSTANCE.overallBrightness = clamp(getDouble(json, "overallBrightness", 0.0), -6.0, 1.0, 0.0);
-            INSTANCE.worldBrightness = clamp(getDouble(json, "worldBrightness", 0.0), -6.0, 1.0, 0.0);
-            INSTANCE.interfaceBrightness = clamp(getDouble(json, "interfaceBrightness", 0.0), -6.0, 1.0, 0.0);
+            INSTANCE.overallBrightness = clamp(getDouble(json, "overallBrightness", 0.0), -10.0, 1.0, 0.0);
+            INSTANCE.worldBrightness = clamp(getDouble(json, "worldBrightness", 0.0), -10.0, 1.0, 0.0);
+            INSTANCE.interfaceBrightness = clamp(getDouble(json, "interfaceBrightness", 0.0), -10.0, 1.0, 0.0);
             INSTANCE.contrast = clamp(getDouble(json, "contrast", 1.0), 0.5, 1.5, 1.0);
             INSTANCE.saturation = clamp(getDouble(json, "saturation", 1.0), 0.0, 2.0, 1.0);
             INSTANCE.adaptiveSensitivity = clamp(getDouble(json, "adaptiveSensitivity",

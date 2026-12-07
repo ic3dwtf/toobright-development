@@ -25,11 +25,23 @@ vec3 linearToSrgb(vec3 color) {
     return mix(high, low, lessThanEqual(color, vec3(0.0031308)));
 }
 
+float contrastLuminance(float luminance, float contrast) {
+    luminance = clamp(luminance, 0.0, 1.0);
+    if (luminance <= 0.0 || luminance >= 1.0 || contrast == 1.0) {
+        return luminance;
+    }
+
+    float pivotOdds = 0.18 / 0.82;
+    float luminanceOdds = luminance / (1.0 - luminance);
+    float adjustedOdds = pivotOdds * pow(luminanceOdds / pivotOdds, contrast);
+    return adjustedOdds / (1.0 + adjustedOdds);
+}
+
 void main() {
     vec4 source = texture(InSampler, texCoord);
     vec4 settings = texture(SettingsSampler, vec2(0.5, 0.5));
 
-    float brightness = settings.r * 2.0;
+    float brightness = exp2(settings.r * 11.0 - 10.0);
     float contrast = settings.g * 1.5;
     float saturation = settings.b * 2.0;
     float sensitivity = settings.a;
@@ -37,10 +49,13 @@ void main() {
     vec3 color = srgbToLinear(source.rgb);
     float luminance = dot(color, vec3(0.2126, 0.7152, 0.0722));
     color = mix(vec3(luminance), color, saturation);
-    color = (color - vec3(0.18)) * contrast + vec3(0.18);
-    color = max(color, vec3(0.0));
-
     float adjustedLuminance = dot(color, vec3(0.2126, 0.7152, 0.0722));
+    if (contrast != 1.0 && adjustedLuminance > 0.0001) {
+        float contrastedLuminance = contrastLuminance(adjustedLuminance, contrast);
+        color *= contrastedLuminance / adjustedLuminance;
+    }
+
+    adjustedLuminance = dot(color, vec3(0.2126, 0.7152, 0.0722));
     if (sensitivity > 0.0 && adjustedLuminance > 0.0001) {
         float lowerRange = mix(0.42, 0.01, sensitivity);
         float upperRange = mix(0.72, 0.28, sensitivity);

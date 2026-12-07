@@ -39,7 +39,9 @@ void main() {
     vec3 backgroundSrgb = texture(BackgroundSampler, texCoord).rgb;
     vec3 finalColor = srgbToLinear(source.rgb);
     vec3 background = srgbToLinear(backgroundSrgb);
-    float brightness = texture(SettingsSampler, vec2(0.5, 0.5)).r * 2.0;
+    vec2 settings = texture(SettingsSampler, vec2(0.5, 0.5)).rg;
+    float brightness = exp2(settings.r * 11.0 - 10.0);
+    float fullScreen = settings.g;
     vec3 difference = abs(finalColor - background);
     float changed = smoothstep(0.015, 0.12, max(max(difference.r, difference.g), difference.b));
 
@@ -47,7 +49,7 @@ void main() {
     // Treat proportional darkening in either space as a backdrop overlay, not UI.
     float residual = min(proportionalResidual(background, finalColor),
             proportionalResidual(backgroundSrgb, source.rgb));
-    float interfaceMask = changed * smoothstep(0.006, 0.022, residual);
+    float interfaceMask = fullScreen > 0.5 ? 1.0 : changed * smoothstep(0.006, 0.022, residual);
 
     vec3 adjusted = mix(finalColor, finalColor * brightness, interfaceMask);
     fragColor = vec4(clamp(linearToSrgb(adjusted), 0.0, 1.0), source.a);

@@ -124,7 +124,7 @@ public final class ColorProcessor {
 
         try {
             ensureTexture(client);
-            writeSettings(brightness, 1.0, 1.0, 0.0);
+            writeInterfaceSettings(brightness, client.screen != null);
             PostChain chain = client.getShaderManager().getPostChain(
                     INTERFACE_CHAIN, Set.of(PostChain.MAIN_TARGET_ID, INTERFACE_BACKGROUND));
             if (chain == null) {
@@ -200,11 +200,25 @@ public final class ColorProcessor {
         if (settingsTexture == null) {
             return;
         }
-        int red = channel(brightness / 2.0);
+        int red = encodeBrightness(brightness);
         int green = channel(contrast / 1.5);
         int blue = channel(saturation / 2.0);
         int alpha = channel(adaptive);
         int argb = alpha << 24 | red << 16 | green << 8 | blue;
+        NativeImage pixels = settingsTexture.getPixels();
+        if (pixels != null) {
+            pixels.setPixel(0, 0, argb);
+            settingsTexture.upload();
+        }
+    }
+
+    private static void writeInterfaceSettings(double brightness, boolean fullScreen) {
+        if (settingsTexture == null) {
+            return;
+        }
+        int red = encodeBrightness(brightness);
+        int green = fullScreen ? 255 : 0;
+        int argb = red << 16 | green << 8;
         NativeImage pixels = settingsTexture.getPixels();
         if (pixels != null) {
             pixels.setPixel(0, 0, argb);
@@ -224,6 +238,11 @@ public final class ColorProcessor {
 
     private static int channel(double value) {
         return (int) Math.round(Math.max(0.0, Math.min(1.0, value)) * 255.0);
+    }
+
+    private static int encodeBrightness(double brightness) {
+        double stops = Math.log(brightness) / Math.log(2.0);
+        return channel((stops + 10.0) / 11.0);
     }
 
     private static double multiplier(double slider) {
