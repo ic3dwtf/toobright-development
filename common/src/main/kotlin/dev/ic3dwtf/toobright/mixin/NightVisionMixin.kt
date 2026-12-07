@@ -12,21 +12,24 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable
 
 @Mixin(GameRenderer::class)
 abstract class NightVisionMixin {
-	@Inject(
-		method = ["getNightVisionScale(Lnet/minecraft/world/entity/LivingEntity;F)F"],
-		at = [At("HEAD")],
-		cancellable = true
-	)
-	private fun `toobright$suppressNightVisionFlicker`(
-		entity: LivingEntity,
-		tickDelta: Float,
-		cir: CallbackInfoReturnable<Float>
-	) {
-		if (!TooBrightSettings.enabled || !TooBrightSettings.suppressNightVisionFlicker) {
-			return
-		}
+	companion object {
+		@JvmStatic
+		@Inject(
+			method = ["getNightVisionScale(Lnet/minecraft/world/entity/LivingEntity;F)F"],
+			at = [At("HEAD")],
+			cancellable = true
+		)
+		private fun `toobright$suppressNightVisionFlicker`(
+			entity: LivingEntity,
+			tickDelta: Float,
+			cir: CallbackInfoReturnable<Float>
+		) {
+			if (!TooBrightSettings.enabled || !TooBrightSettings.suppressNightVisionFlicker) {
+				return
+			}
 
-		val effect = entity.getEffect(MobEffects.NIGHT_VISION) ?: return
-		cir.setReturnValue(NightVisionFade.scale(effect.duration, tickDelta))
+			val effect = entity.getEffect(MobEffects.NIGHT_VISION) ?: return
+			cir.setReturnValue(NightVisionFade.scale(effect.duration, tickDelta))
+		}
 	}
 }

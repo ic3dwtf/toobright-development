@@ -5,7 +5,7 @@ param(
 $ErrorActionPreference = "Stop"
 $root = (Resolve-Path -LiteralPath $PSScriptRoot).Path
 $versions = @("1.21.11", "26.1.1", "26.1.2", "26.2", "26.3")
-$workRoot = Join-Path $env:TEMP ("tb" + [guid]::NewGuid().ToString("N").Substring(0, 8))
+$workRoot = Join-Path $env:SystemDrive ("tb" + [guid]::NewGuid().ToString("N").Substring(0, 8))
 $outputRoot = Join-Path $root "dist"
 $javaVersionLine = (& java -version 2>&1 | Select-Object -First 1)
 $javaVersionMatch = [regex]::Match($javaVersionLine, 'version "(?<version>\d+)')
