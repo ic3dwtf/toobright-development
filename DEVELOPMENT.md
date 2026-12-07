@@ -9,7 +9,8 @@
 - [x] Build and launch the 1.21.11 client.
 - [x] Manually verify the brightness controls and settings flow in a local world.
 - [x] Restore the user's original development profile after playtesting.
-- [ ] Verify resource reloads, window resize/fullscreen behavior, and non-vanilla renderer compatibility.
+- [x] Verify a vanilla resource reload and fullscreen/maximized rendering.
+- [ ] Verify arbitrary window resizing and non-vanilla renderer compatibility.
 - [ ] Verify the sensory toggle in live gameplay and profile performance.
 - [x] Add an independent interface pass for the HUD during normal gameplay.
 - [ ] Additional version branches are deferred; current scope is Minecraft 1.21.11 only.
@@ -18,12 +19,13 @@
 
 - `gradlew build --no-daemon`: passed after restoring the separate interface pass; Gradle ran the existing JUnit tests for night-vision fade math.
 - `gradlew runClient --no-daemon`: launched Minecraft 1.21.11 with Fabric, YACL 3.8.2, and Mod Menu 17.0.1. The client opened the test world and shut down normally. The log had no TooBright post-chain or shader errors; unrelated YACL refmap and offline account/Realms warnings appeared.
+- In the latest Fabric 1.21.11 session, `F3+T` reported a successful resource reload. `F11` fullscreen/windowed transitions and maximizing the window kept the world and HUD rendered at 1920×1080. A manual drag-resize was not completed.
 - Pressing the configured `K` key opened the YACL screen from the world. The key is unbound by default and can be set in Controls; Mod Menu also opens the same screen.
 - In a matched, dim world view with other controls neutral, overall brightness at +0.99 changed the center-region mean from RGB 23.8/21.8/30.8 to 36.6/34.3/45.6. World brightness at -0.95 visibly darkened the terrain while the HUD remained bright. Interface brightness at about -0.94 versus +0.97 visibly changed the HUD and YACL controls while the world stayed steady.
 - At overall brightness +0.99, highlight softening at 99% reduced the bright held-item region from RGB 152.6/154.2/132.7 to 140.0/140.8/116.9; a dark world region changed by less than one RGB level. The adaptive check used a dim scene and a bright HUD item, so a daylight terrain comparison remains on the manual checklist.
 - Earlier smoke checks confirmed saturation near zero rendered the title/menu in grayscale, and contrast moved from 1.00× to about 0.52×. These were visual checks, not measurements against a fixed test image.
-- The user's original development profile was restored after the final comparison. No block edits were made during the test-world sessions.
-- The night-vision toggle's easing function has three passing automated tests. The live effect was not checked in-game.
+- The user's original development profile was restored byte-for-byte after the latest session. No intentional block edits were made.
+- The night-vision easing function has three passing automated tests. A temporary LAN command confirmed Minecraft applied Night Vision, but the cave looked dark in later captures and no matched image measurement was made. Treat the live toggle result as inconclusive, not passed.
 
 ## Architecture and known limits
 
@@ -32,14 +34,14 @@
 - Overall and interface brightness preview live on the TooBright YACL screen. Their combined preview is clamped to a 0.25 multiplier so the controls remain visible; the exact selected adjustment applies after leaving that screen.
 - The adaptive pass decodes display sRGB to linear light, adjusts luminance/chroma, applies a smooth highlight compression from 0.42 to 0.72 linear luminance, then encodes for display. No CPU framebuffer readback is used.
 - The sole sensory control is a ten-second smooth fade near night-vision expiration. Lightning, explosion, transition, animated-texture, and sound changes were excluded because no narrow, verified implementation was added and several have vanilla controls or gameplay tradeoffs.
-- Sodium, Iris/shader packs, Default Dark Mode, other resource packs, resource reloads, resize/fullscreen transitions, multiplayer, and performance have not been verified. Do not claim compatibility for these combinations.
+- Sodium, Iris/shader packs, Default Dark Mode, other resource packs, arbitrary resize, multiplayer behavior beyond opening the temporary local LAN world, and frame-time performance have not been verified. Do not claim compatibility for these combinations.
 - The YACL config UI is available through Mod Menu and a configurable Controls key that starts unbound. There is no custom Options-screen button.
 
 ## Manual follow-up checklist
 
 1. Compare neutral output against a clean vanilla client on a fixed daytime scene.
 2. Measure adaptive response on matched bright and dark world surfaces in daylight.
-3. Verify night-vision fade behavior with a controlled short-duration effect.
-4. Reload resource packs, resize the window, and toggle fullscreen while settings are active.
+3. Verify night-vision fade behavior with a controlled short-duration effect and matched captures.
+4. Drag-resize the window while settings are active.
 5. Check Default Dark Mode, Sodium, Iris without shaders, and representative Iris shader packs.
 6. Check multiplayer and compare frame time with all adjustments neutral and active.
